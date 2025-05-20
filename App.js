@@ -5,10 +5,10 @@ import { AuthProvider } from './src/context/AuthContext';
 
 export default function App() {
   return (
-    <AuthProvider>
+    // <AuthProvider>
       <NavigationContainer>
         <StackNavigator />
       </NavigationContainer>
-    </AuthProvider>
+    // </AuthProvider>
   );
 }

@@ -1,7 +1,9 @@
-import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from "react-native";
+import React from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';  // Hook para navegação
 
 export default function MenuScreen() {
+  const router = useRouter();  // Hook para navegação
   const nomeCondomino = "Maria Paula";
   const apartamento = "Apto 203";
 
@@ -11,9 +13,8 @@ export default function MenuScreen() {
     "Multas",
     "Encomendas",
     "Votações",
-    "Pets",
+    "Pets",  // Item de Pets
     "Sair",
-
   ];
 
   return (
@@ -30,7 +31,15 @@ export default function MenuScreen() {
       <ScrollView contentContainerStyle={styles.menu}>
         <View style={styles.menuGrid}>
           {menuItems.map((item, index) => (
-            <TouchableOpacity key={index} style={styles.menuItem}>
+            <TouchableOpacity
+              key={index}
+              style={styles.menuItem}
+              onPress={() => {
+                if (item === "Pets") {
+                  router.push('/pets');  // Navegação para Pets usando o expo-router
+                }
+              }}
+            >
               <Text style={styles.menuText}>{item}</Text>
             </TouchableOpacity>
           ))}
