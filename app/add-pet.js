@@ -1,117 +1,188 @@
 import React, { useState } from "react";
-import { View, Text, StyleSheet, TextInput, Button, Alert, TouchableOpacity } from "react-native";
-import * as SecureStore from "expo-secure-store";  // Importando o expo-secure-store
-import { useRouter } from "expo-router";  // Importando o hook de navegação
-import { MaterialIcons } from '@expo/vector-icons';  // Importando o ícone de voltar
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  Alert,
+  SafeAreaView,
+  StatusBar,
+  KeyboardAvoidingView,
+  Platform,
+} from "react-native";
+import * as SecureStore from "expo-secure-store";
+import { useRouter } from "expo-router";
+import { MaterialIcons } from '@expo/vector-icons';
 
 export default function AddPetScreen() {
   const [nome, setNome] = useState("");
   const [especie, setEspecie] = useState("");
   const [idade, setIdade] = useState("");
-  const router = useRouter();  // Hook para navegação
+  const router = useRouter();
 
-  // Função para salvar os dados do pet na "sessão"
   const salvarPet = async () => {
-    if (!nome || !especie || !idade) {
-      Alert.alert("Erro", "Por favor, preencha todos os campos.");
+    if (!nome.trim() || !especie.trim() || !idade.trim()) {
+      Alert.alert("Campos incompletos", "Por favor, preencha todos os campos para adicionar o pet.");
       return;
     }
 
-    // Criando um objeto com os dados do pet
     const pet = {
-      nome,
-      especie: especie,
-      idade: idade,
+      nome: nome.trim(),
+      especie: especie.trim(),
+      idade: idade.trim(),
     };
 
     try {
-      // Salvando o pet no SecureStore (ou seja, localmente no dispositivo)
       await SecureStore.setItemAsync("pet", JSON.stringify(pet));
-      Alert.alert("Sucesso", "Pet salvo com sucesso!");
-
-      // Limpar os campos após salvar
-      setNome("");
-      setEspecie("");
-      setIdade("");
-
-      // Voltar para a página anterior (Pets)
-      router.back(); // Navega de volta para a tela anterior
+      Alert.alert("Sucesso!", "Pet adicionado com sucesso.");
+      router.back(); // Volta para a tela de Pets após salvar
     } catch (error) {
-      Alert.alert("Erro", "Não foi possível salvar o pet.");
+      console.error("Erro ao salvar o pet:", error);
+      Alert.alert("Erro", "Ocorreu um erro ao tentar salvar o pet. Tente novamente.");
     }
   };
 
   return (
-    <View style={styles.container}>
-      {/* Botão de Voltar no canto esquerdo */}
-      <TouchableOpacity 
-        style={styles.backButton}
-        onPress={() => router.back()}  // Navega para a tela anterior
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor="#E0F2F7" />
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        style={{ flex: 1 }}
       >
-        <MaterialIcons name="arrow-back" size={30} color="white" />
-      </TouchableOpacity>
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <MaterialIcons name="arrow-back-ios" size={24} color="#004D40" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Adicionar Novo Pet</Text>
+          <View style={{ width: 40 }} /> {/* Espaço para centralizar título */}
+        </View>
 
-      <Text style={styles.title}>Adicionar Pet</Text>
+        <View style={styles.container}>
+          {/* Ícone decorativo */}
+          <MaterialIcons name="pets" size={50} color="#00796B" style={{ marginBottom: 25 }} />
 
-      <TextInput
-        style={styles.input}
-        placeholder="Nome do Pet"
-        value={nome}
-        onChangeText={setNome}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Espécie"
-        value={especie}
-        onChangeText={setEspecie}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Idade"
-        value={idade}
-        onChangeText={setIdade}
-      />
+          {/* Input Nome com Ícone */}
+          <View style={styles.inputContainer}>
+            <MaterialIcons name="badge" size={24} color="#757575" style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              placeholder="Nome do Pet"
+              placeholderTextColor="#757575"
+              value={nome}
+              onChangeText={setNome}
+            />
+          </View>
 
-      <Button title="Salvar Pet" onPress={salvarPet} />
-    </View>
+          {/* Input Espécie com Ícone */}
+          <View style={styles.inputContainer}>
+            <MaterialIcons name="category" size={24} color="#757575" style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              placeholder="Espécie (Ex: Cão, Gato)"
+              placeholderTextColor="#757575"
+              value={especie}
+              onChangeText={setEspecie}
+            />
+          </View>
+
+          {/* Input Idade com Ícone */}
+          <View style={styles.inputContainer}>
+            <MaterialIcons name="cake" size={24} color="#757575" style={styles.inputIcon} />
+            <TextInput
+              style={styles.input}
+              placeholder="Idade (Ex: 2 anos, 6 meses)"
+              placeholderTextColor="#757575"
+              value={idade}
+              onChangeText={setIdade}
+              // keyboardType="numeric" // Considerar se a idade será sempre numérica
+            />
+          </View>
+
+          {/* Botão Salvar com Ícone */}
+          <TouchableOpacity style={styles.saveButton} onPress={salvarPet}>
+            <MaterialIcons name="save" size={20} color="#FFFFFF" style={styles.buttonIcon} />
+            <Text style={styles.saveButtonText}>Salvar Pet</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#F2F2F2",
-    padding: 24,
-    position: "relative", // Necessário para o posicionamento do botão
+    backgroundColor: '#E0F2F7',
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-  },
-  input: {
-    width: "100%",
-    height: 48,
-    backgroundColor: "#ffffff",
-    borderColor: "#1C5052",
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    marginBottom: 16,
-    color: "#0A0C0D",
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 15,
+    paddingTop: StatusBar.currentHeight || 40,
+    paddingBottom: 15,
+    backgroundColor: '#FFFFFF',
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    elevation: 4,
   },
   backButton: {
-    position: "absolute", // Posição absoluta para colocar no canto superior esquerdo
-    top: 40,
-    left: 20,
-    backgroundColor: "#348E91",
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: "center",
+    padding: 5,
+  },
+  headerTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#004D40',
+  },
+  container: {
+    flex: 1,
     alignItems: "center",
-    elevation: 5, // Sombras para destacar o botão
+    justifyContent: "center", // Centraliza o conteúdo verticalmente
+    paddingHorizontal: 30,
+    paddingBottom: 20, // Espaço inferior
+  },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: "100%",
+    height: 55,
+    backgroundColor: "#FFFFFF",
+    borderColor: "#B2DFDB",
+    borderWidth: 1,
+    borderRadius: 12,
+    marginBottom: 20,
+    paddingHorizontal: 15,
+  },
+  inputIcon: {
+    marginRight: 10,
+  },
+  input: {
+    flex: 1,
+    height: '100%',
+    fontSize: 16,
+    color: "#004D40",
+  },
+  saveButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: "#00796B",
+    paddingVertical: 16,
+    borderRadius: 12,
+    width: "100%",
+    marginTop: 20, // Espaço acima do botão
+    elevation: 3,
+  },
+  buttonIcon: {
+    marginRight: 8,
+  },
+  saveButtonText: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "bold",
   },
 });
