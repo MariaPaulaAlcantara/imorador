@@ -7,38 +7,64 @@ import {
   ScrollView,
   SafeAreaView,
   StatusBar,
+  Alert, // Importar Alert para o pop-up
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { MaterialIcons } from '@expo/vector-icons'; // Importar ícones
+import { MaterialIcons } from '@expo/vector-icons';
 
 export default function MenuScreen() {
   const router = useRouter();
   const nomeCondomino = "Maria Paula";
   const apartamento = "Apto 203";
 
-  // Mapeamento de itens do menu para ícones
   const menuItems = [
-    { name: "Usuários", icon: "people-outline", route: "/users" }, // Exemplo de rota
+    { name: "Usuários", icon: "people-outline", route: "/users" },
     { name: "Mural", icon: "article", route: "/mural" },
     { name: "Multas", icon: "receipt-long", route: "/fines" },
     { name: "Encomendas", icon: "inventory-2", route: "/packages" },
     { name: "Votações", icon: "how-to-vote", route: "/voting" },
-    { name: "Pets", icon: "pets", route: "/pets" }, // Rota para Pets
-    { name: "Sair", icon: "logout", route: "/login" }, // Exemplo de rota para sair
+    { name: "Pets", icon: "pets", route: "/pets" },
+    { name: "Reservas", icon: "event", route: "/reservations" }, // Novo item de Reservas
+    { name: "Sair", icon: "logout", route: "/" }, // Rota corrigida para a tela de login (raiz)
   ];
 
-  const handleNavigation = (route) => {
-    if (route) {
-      // Se for a rota de login (Sair), talvez limpar sessão antes?
-      if (route === '/login') {
-        // Lógica de logout aqui (ex: limpar SecureStore, etc.)
-        router.replace(route); // Usar replace para não poder voltar para o menu
+  // Função para mostrar o pop-up de confirmação de saída
+  const showLogoutConfirmation = () => {
+    Alert.alert(
+      "Confirmar Saída", // Título do Alerta
+      "Tem a certeza que deseja sair do aplicativo?", // Mensagem
+      [
+        {
+          text: "Cancelar",
+          onPress: () => console.log("Saída cancelada"),
+          style: "cancel",
+        },
+        {
+          text: "Sim",
+          onPress: () => {
+            // Lógica de logout (ex: limpar SecureStore, etc.) pode ser adicionada aqui
+            console.log("Utilizador confirmou a saída");
+            // Corrigido: Navega para a rota raiz ('/') que geralmente é o login (index.js)
+            router.replace('/');
+          },
+          style: "destructive", // Estilo para ação destrutiva (opcional)
+        },
+      ],
+      { cancelable: false } // Impede que o alerta seja fechado tocando fora dele
+    );
+  };
+
+  const handleNavigation = (item) => {
+    if (item.route) {
+      // Se for o item "Sair", mostra o pop-up de confirmação
+      if (item.name === 'Sair') {
+        showLogoutConfirmation();
       } else {
-        router.push(route);
+        // Para outros itens, navega normalmente
+        router.push(item.route);
       }
     } else {
-      // Ação padrão ou alerta se a rota não estiver definida
-      console.log("Rota não definida");
+      console.log("Rota não definida para o item:", item.name);
     }
   };
 
@@ -47,7 +73,6 @@ export default function MenuScreen() {
       <StatusBar barStyle="dark-content" backgroundColor="#E0F2F7" />
       <View style={styles.header}>
         <View style={styles.profileContainer}>
-          {/* Ícone de Avatar */}
           <View style={styles.avatarPlaceholder}>
             <MaterialIcons name="person" size={30} color="#004D40" />
           </View>
@@ -63,7 +88,7 @@ export default function MenuScreen() {
             <TouchableOpacity
               key={index}
               style={styles.menuItem}
-              onPress={() => handleNavigation(item.route)}
+              onPress={() => handleNavigation(item)} // Passa o objeto item inteiro
             >
               <MaterialIcons name={item.icon} size={32} color="#00796B" style={styles.menuIcon} />
               <Text style={styles.menuText}>{item.name}</Text>
@@ -78,17 +103,17 @@ export default function MenuScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#E0F2F7', // Fundo azul claro suave
+    backgroundColor: '#E0F2F7',
   },
   header: {
-    paddingTop: StatusBar.currentHeight || 40, // Ajuste para status bar
+    paddingTop: StatusBar.currentHeight || 40,
     paddingBottom: 20,
-    backgroundColor: "#FFFFFF", // Cabeçalho branco
+    backgroundColor: "#FFFFFF",
     paddingHorizontal: 20,
-    borderBottomLeftRadius: 20, // Bordas arredondadas inferiores
+    borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
-    elevation: 4, // Sombra suave
-    marginBottom: 10, // Espaço antes do grid
+    elevation: 4,
+    marginBottom: 10,
   },
   profileContainer: {
     flexDirection: "row",
@@ -96,21 +121,21 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   avatarPlaceholder: {
-    width: 60, // Avatar maior
+    width: 60,
     height: 60,
-    borderRadius: 30, // Círculo perfeito
-    backgroundColor: "#B2DFDB", // Fundo verde claro para o avatar
+    borderRadius: 30,
+    backgroundColor: "#B2DFDB",
     justifyContent: 'center',
     alignItems: 'center',
   },
   nome: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#004D40", // Verde escuro
+    color: "#004D40",
   },
   apartamento: {
     fontSize: 16,
-    color: "#00796B", // Verde médio
+    color: "#00796B",
   },
   menuContainer: {
     padding: 20,
@@ -121,21 +146,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   menuItem: {
-    width: "48%", // Mantém duas colunas
+    width: "48%",
     backgroundColor: "#FFFFFF",
-    paddingVertical: 25, // Aumentar padding vertical
+    paddingVertical: 25,
     paddingHorizontal: 15,
-    borderRadius: 15, // Bordas mais arredondadas
+    borderRadius: 15,
     marginBottom: 15,
-    alignItems: 'center', // Centralizar conteúdo
-    elevation: 3, // Sombra leve nos cards
+    alignItems: 'center',
+    elevation: 3,
   },
   menuIcon: {
-    marginBottom: 10, // Espaço entre ícone e texto
+    marginBottom: 10,
   },
   menuText: {
     fontSize: 16,
-    color: "#004D40", // Verde escuro
+    color: "#004D40",
     fontWeight: '500',
     textAlign: 'center',
   },

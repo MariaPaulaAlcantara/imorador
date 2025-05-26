@@ -16,29 +16,29 @@ import { MaterialIcons } from '@expo/vector-icons';
 const exampleUsers = [
   {
     id: '1',
-    name: 'Maria Paula',
+    name: 'Carlos Silva',
     // unit: 'Apto 101',
-    type: 'Proprietario(a)',
+    type: 'Proprietário(a)', // Alterado para Morador para consistência
     avatar: 'https://via.placeholder.com/100/00796B/FFFFFF?text=CS', // Placeholder avatar
   },
   {
     id: '2',
-    name: 'Carlos',
-    unit: 'Apto 305',
+    name: 'Ana Pereira',
+    // unit: 'Apto 305',
     type: 'Morador',
     avatar: 'https://via.placeholder.com/100/004D40/FFFFFF?text=AP',
   },
   {
     id: '3',
-    name: 'Carla',
-    unit: 'Faxineira',
-    type: 'Funcionário(a)',
-    avatar: 'https://via.placeholder.com/100/B2DFDB/004D40?text=JC',
+    name: 'João',
+    // unit: 'Portaria',
+    type: 'Funcionário',
+    avatar: 'https://via.placeholder.com/100/BBDEFB/0D47A1?text=JC', // Cor do avatar ajustada para azul
   },
    {
     id: '4',
     name: 'Sofia Mendes',
-    unit: 'Apto 502',
+    // unit: 'Apto 502',
     type: 'Morador',
     avatar: 'https://via.placeholder.com/100/80CBC4/FFFFFF?text=SM',
   },
@@ -53,7 +53,8 @@ export default function UsersScreen() {
       <View style={styles.cardContent}>
         <Text style={styles.userName}>{item.name}</Text>
         {/* <Text style={styles.userInfo}>Unidade: {item.unit}</Text> */}
-        <Text style={[styles.userType, item.type === 'Morador' ? styles.residentType : styles.employeeType]}>
+        {/* Aplica o estilo correto baseado no tipo */}
+        <Text style={[styles.userType, item.type == 'Morador' || item.type == "Proprietário(a)" ? styles.residentType : styles.employeeType]}>
           {item.type}
         </Text>
       </View>
@@ -155,19 +156,19 @@ const styles = StyleSheet.create({
   userType: {
     fontSize: 12,
     fontWeight: '500',
-    paddingVertical: 2,
-    paddingHorizontal: 6,
+    paddingVertical: 3, // Ajuste leve no padding
+    paddingHorizontal: 8,
     borderRadius: 5,
-    overflow: 'hidden', // Para o borderRadius funcionar no Text
-    alignSelf: 'flex-start', // Para o background não ocupar a linha toda
+    overflow: 'hidden',
+    alignSelf: 'flex-start',
   },
-  residentType: {
-    backgroundColor: '#B2DFDB',
-    color: '#004D40',
+  residentType: { // Mantém o estilo para Morador (antigo Proprietário)
+    backgroundColor: '#B2DFDB', // Verde claro
+    color: '#004D40', // Verde escuro
   },
-  employeeType: {
-    backgroundColor: '#C8E6C9',
-    color: '#1B5E20',
+  employeeType: { // Novo estilo para Funcionário
+    backgroundColor: '#BBDEFB', // Azul claro
+    color: '#0D47A1', // Azul escuro
   },
   detailsButton: {
     padding: 5,
