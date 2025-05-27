@@ -24,7 +24,9 @@ export default function MenuScreen() {
     { name: "Encomendas", icon: "inventory-2", route: "/packages" },
     { name: "Votações", icon: "how-to-vote", route: "/voting" },
     { name: "Pets", icon: "pets", route: "/pets" },
-    { name: "Reservas", icon: "event", route: "/reservations" }, // Novo item de Reservas
+    { name: "Reservas", icon: "event", route: "/reservations" },
+    { name: "Convite", icon: "how-to-reg", route: "/invitations" },
+    { name: "Configurações", icon: "settings", route: "/settings" }, // Novo item de Configurações
     { name: "Sair", icon: "logout", route: "/" }, // Rota corrigida para a tela de login (raiz)
   ];
 
@@ -146,7 +148,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   menuItem: {
-    width: "48%",
+    width: "48%", // Ajuste para caber mais itens se necessário
     backgroundColor: "#FFFFFF",
     paddingVertical: 25,
     paddingHorizontal: 15,

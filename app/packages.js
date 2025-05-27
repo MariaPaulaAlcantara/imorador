@@ -19,6 +19,7 @@ const examplePackages = [
     arrivalDate: '25/05/2025',
     code: 'BR123456789XY',
     status: 'Aguardando Retirada',
+    retrievalCode: 'AZ789', // Código de retirada específico
   },
   {
     id: '2',
@@ -26,6 +27,7 @@ const examplePackages = [
     arrivalDate: '24/05/2025',
     code: 'ML987654321AB',
     status: 'Aguardando Retirada',
+    retrievalCode: 'ML321',
   },
   {
     id: '3',
@@ -34,6 +36,7 @@ const examplePackages = [
     code: 'CD112233445BR',
     status: 'Retirado',
     retrievalDate: '21/05/2025',
+    // Sem retrievalCode pois já foi retirado
   },
 ];
 
@@ -42,11 +45,22 @@ export default function PackagesScreen() {
 
   const renderPackageItem = ({ item }) => (
     <View style={[styles.card, item.status === 'Aguardando Retirada' ? styles.waitingCard : styles.retrievedCard]}>
-      <MaterialIcons name={item.status === 'Aguardando Retirada' ? 'inventory-2' : 'check-circle'} size={30} color={item.status === 'Aguardando Retirada' ? '#FFA000' : '#388E3C'} style={styles.cardIcon} />
+      <MaterialIcons name={item.status === 'Aguardando Retirada' ? 'inventory' : 'check-circle'} size={30} color={item.status === 'Aguardando Retirada' ? '#FFA000' : '#388E3C'} style={styles.cardIcon} />
       <View style={styles.cardContent}>
         <Text style={styles.cardSender}>Remetente: {item.sender}</Text>
         <Text style={styles.cardInfo}>Chegou em: {item.arrivalDate}</Text>
-        <Text style={styles.cardInfo}>Código: {item.code || 'Não informado'}</Text>
+        {/* Exibe o código de rastreio normal */}
+        <Text style={styles.cardInfo}>Rastreio: {item.code || 'Não informado'}</Text>
+
+        {/* Exibe o CÓDIGO DE RETIRADA apenas se estiver Aguardando Retirada */}
+        {item.status === 'Aguardando Retirada' && item.retrievalCode && (
+          <View style={styles.retrievalCodeContainer}>
+            <MaterialIcons name="vpn-key" size={16} color="#004D40" style={{ marginRight: 5 }} />
+            <Text style={styles.retrievalCodeLabel}>Código para Retirada:</Text>
+            <Text style={styles.retrievalCodeText}>{item.retrievalCode}</Text>
+          </View>
+        )}
+
         <Text style={[styles.cardStatus, item.status === 'Aguardando Retirada' ? styles.waitingText : styles.retrievedText]}>
           Status: {item.status}
         </Text>
@@ -54,11 +68,12 @@ export default function PackagesScreen() {
           <Text style={styles.retrievalDate}>Retirado em: {item.retrievalDate}</Text>
         )}
       </View>
-      {item.status === 'Aguardando Retirada' && (
-        <TouchableOpacity style={styles.notifyButton}>
-           <MaterialIcons name="notifications-active" size={24} color="#00796B" />
-        </TouchableOpacity>
-      )}
+      {/* Ícone de notificação removido ou pode ser usado para outra ação */}
+      {/* {item.status === 'Aguardando Retirada' && ( */}
+      {/*   <TouchableOpacity style={styles.notifyButton}> */}
+      {/*      <MaterialIcons name="notifications-active" size={24} color="#00796B" /> */}
+      {/*   </TouchableOpacity> */}
+      {/* )} */}
     </View>
   );
 
@@ -124,22 +139,23 @@ const styles = StyleSheet.create({
     padding: 15,
     marginBottom: 15,
     elevation: 3,
-    alignItems: 'center',
+    alignItems: 'flex-start', // Alinha itens ao topo para melhor visualização do código
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
   },
    waitingCard: {
-    borderLeftColor: '#FFA000', // Laranja para aguardando
+    borderLeftColor: '#FFA000',
     borderLeftWidth: 5,
   },
   retrievedCard: {
-    borderLeftColor: '#388E3C', // Verde para retirado
+    borderLeftColor: '#388E3C',
     borderLeftWidth: 5,
   },
   cardIcon: {
     marginRight: 15,
+    marginTop: 5, // Ajuste para alinhar com o texto
   },
   cardContent: {
     flex: 1,
@@ -155,10 +171,37 @@ const styles = StyleSheet.create({
     color: '#00796B',
     marginBottom: 3,
   },
+  retrievalCodeContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E0F2F7', // Fundo levemente destacado
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    marginTop: 8,
+    marginBottom: 5,
+    alignSelf: 'flex-start', // Para não ocupar a largura toda
+  },
+  retrievalCodeLabel: {
+    fontSize: 13,
+    color: '#004D40',
+    fontWeight: '500',
+    marginRight: 5,
+  },
+  retrievalCodeText: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: '#004D40',
+    backgroundColor: '#B2DFDB', // Fundo da tag do código
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
   cardStatus: {
     fontSize: 14,
     fontWeight: 'bold',
-    marginTop: 5,
+    marginTop: 8, // Aumentar espaço antes do status
   },
   waitingText: {
     color: '#FFA000',

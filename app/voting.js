@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react'; // Adicionar useState
 import {
   View,
   Text,
@@ -7,7 +7,7 @@ import {
   StatusBar,
   TouchableOpacity,
   FlatList,
-  ScrollView, // Pode ser útil se houver muitos detalhes
+  Alert, // Importar Alert para o modal/popup
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -18,19 +18,21 @@ const exampleVotes = [
     id: '1',
     title: 'Pintura da fachada do Bloco B',
     description: 'Votação para aprovar o orçamento da pintura externa do Bloco B.',
-    endDate: '30/05/2025',
+    endDate: '30/06/2025', // Data futura
     status: 'Aberta',
-    options: ['Aprovar', 'Rejeitar'],
+    options: ['Aprovar', 'Rejeitar'], // Opções específicas
     result: null,
+    userVoted: false, // Adicionar estado para saber se o usuário já votou
   },
   {
     id: '2',
     title: 'Instalação de bicicletário',
     description: 'Votação para decidir sobre a instalação de um novo bicicletário na área comum.',
-    endDate: '15/05/2025',
-    status: 'Encerrada',
-    options: ['Sim', 'Não'],
-    result: { Sim: 80, Não: 20 }, // Exemplo de resultado em %
+    endDate: '15/07/2025', // Data futura
+    status: 'Aberta',
+    options: ['Sim', 'Não'], // Opções Sim/Não
+    result: null,
+    userVoted: false,
   },
   {
     id: '3',
@@ -40,11 +42,49 @@ const exampleVotes = [
     status: 'Encerrada',
     options: ['Manter atual', 'Ampliar até 20h'],
     result: { 'Manter atual': 45, 'Ampliar até 20h': 55 },
+    userVoted: true, // Exemplo de votação encerrada onde o usuário votou
   },
 ];
 
 export default function VotingScreen() {
   const router = useRouter();
+  // Estado para gerenciar os dados das votações (incluindo se o usuário votou)
+  const [votesData, setVotesData] = useState(exampleVotes);
+
+  // Função para lidar com o clique no botão "Votar"
+  const handleVotePress = (voteItem) => {
+    // Cria os botões de opção dinamicamente a partir de item.options
+    const voteOptions = voteItem.options.map(option => ({
+      text: option,
+      onPress: () => registerVote(voteItem.id, option),
+    }));
+
+    // Adiciona o botão Cancelar
+    voteOptions.push({
+      text: 'Cancelar',
+      style: 'cancel',
+    });
+
+    Alert.alert(
+      `Votar: ${voteItem.title}`,
+      'Selecione sua opção:',
+      voteOptions,
+      { cancelable: true } // Permite cancelar tocando fora
+    );
+  };
+
+  // Função para registrar o voto (simulação)
+  const registerVote = (voteId, selectedOption) => {
+    console.log(`Voto registrado para ${voteId}: ${selectedOption}`);
+    // Atualiza o estado local para refletir que o usuário votou nesta enquete
+    setVotesData(currentVotes =>
+      currentVotes.map(vote =>
+        vote.id === voteId ? { ...vote, userVoted: true } : vote
+      )
+    );
+    // Exibe a mensagem de confirmação
+    Alert.alert("Voto Registrado", "Seu voto foi computado com sucesso!");
+  };
 
   const renderVoteItem = ({ item }) => (
     <View style={[styles.card, item.status === 'Aberta' ? styles.openCard : styles.closedCard]}>
@@ -65,10 +105,18 @@ export default function VotingScreen() {
           </View>
         )}
       </View>
-      {item.status === 'Aberta' && (
-         <TouchableOpacity style={styles.voteButton}>
+      {/* Botão de Votar aparece apenas se a votação está Aberta E o usuário ainda não votou */}
+      {item.status === 'Aberta' && !item.userVoted && (
+         <TouchableOpacity style={styles.voteButton} onPress={() => handleVotePress(item)}>
            <Text style={styles.voteButtonText}>Votar</Text>
          </TouchableOpacity>
+      )}
+      {/* Mostra um indicador se o usuário já votou em uma votação aberta */}
+      {item.status === 'Aberta' && item.userVoted && (
+          <View style={styles.votedIndicator}>
+              <MaterialIcons name="check" size={18} color="#388E3C" />
+              <Text style={styles.votedText}>Votado</Text>
+          </View>
       )}
     </View>
   );
@@ -85,7 +133,7 @@ export default function VotingScreen() {
       </View>
 
       <FlatList
-        data={exampleVotes}
+        data={votesData} // Usa o estado local
         renderItem={renderVoteItem}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContainer}
@@ -139,19 +187,19 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 3,
     flexDirection: 'row',
-    alignItems: 'flex-start', // Alinha ícone no topo
+    alignItems: 'flex-start',
   },
   openCard: {
-    borderLeftColor: '#1976D2', // Azul para aberta
+    borderLeftColor: '#1976D2',
     borderLeftWidth: 5,
   },
   closedCard: {
-    borderLeftColor: '#388E3C', // Verde para encerrada
+    borderLeftColor: '#388E3C',
     borderLeftWidth: 5,
   },
   cardIcon: {
     marginRight: 15,
-    marginTop: 3, // Ajuste vertical do ícone
+    marginTop: 3,
   },
   cardContent: {
     flex: 1,
@@ -205,13 +253,29 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 15,
     borderRadius: 8,
-    marginLeft: 10, // Espaço entre conteúdo e botão
-    alignSelf: 'center', // Centraliza verticalmente
+    marginLeft: 10,
+    alignSelf: 'center',
   },
   voteButtonText: {
     color: '#FFFFFF',
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  votedIndicator: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginLeft: 10,
+      alignSelf: 'center',
+      paddingVertical: 8,
+      paddingHorizontal: 10,
+      backgroundColor: '#E8F5E9', // Fundo verde claro
+      borderRadius: 8,
+  },
+  votedText: {
+      color: '#388E3C',
+      fontSize: 14,
+      fontWeight: 'bold',
+      marginLeft: 5,
   },
   emptyContainer: {
     flex: 1,
